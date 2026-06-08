@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🪵 KL ARTES — Marcenaria Pro</title>
+
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KL ARTES">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+:root{
+ --azul:#0f172a;
+ --azul2:#1e3a8a;
+ --vermelho:#dc2626;
+ --cinza:#e5e7eb;
+}
+
+*{ box-sizing:border-box; font-family:'Segoe UI',Arial; -webkit-tap-highlight-color:transparent; }
+
+body{
+ margin:0;
+ background:linear-gradient(180deg,#020617,#020617,#0f172a);
+ color:#e5e7eb;
+ min-height:100vh;
+}
+
+header{
+ background:linear-gradient(135deg,#1e3a8a,#2563eb);
+ padding:20px 16px;
+ text-align:center;
+ font-size:20px;
+ font-weight:900;
+ letter-spacing:1px;
+}
+
+header small{
+ display:block;
+ font-size:13px;
+ font-weight:700;
+ opacity:.9;
+ margin-top:4px;
+}
+
+nav{
+ display:flex;
+ gap:8px;
+ justify-content:center;
+ background:#020617;
+ padding:10px;
+ position:sticky;
+ top:0;
+ z-index:10;
+ flex-wrap:wrap;
+}
+
+nav button{
+ background:#1e40af;
+ border:none;
+ padding:14px 16px;
+ border-radius:14px;
+ color:#fff;
+ font-weight:800;
+ cursor:pointer;
+ font-size:15px;
+ touch-action:manipulation;
+ min-height:48px;
+}
+
+section{
+ display:none;
+ padding:14px;
+}
+
+section.active{
+ display:block;
+}
+
+.card,.item{
+ background:#fff;
+ color:#020617;
+ padding:16px;
+ border-radius:18px;
+ box-shadow:0 15px 30px rgba(0,0,0,.4);
+}
+
+.list{
+ display:grid;
+ gap:16px;
+ margin-top:16px;
+}
+
+label{
+ margin-top:12px;
+ display:block;
+ font-weight:800;
+ font-size:15px;
+}
+
+input[type="text"],input[type="number"],input:not([type]){
+ width:100%;
+ padding:14px;
+ border-radius:14px;
+ border:1px solid #cbd5f5;
+ margin-bottom:6px;
+ font-size:16px;
+ -webkit-appearance:none;
+ appearance:none;
+}
+
+input:focus{
+ outline:2px solid #2563eb;
+ border-color:#2563eb;
+}
+
+.primary{
+ margin-top:8px;
+ background:linear-gradient(135deg,#1e3a8a,#2563eb);
+ color:#fff;
+ border:none;
+ padding:16px;
+ border-radius:14px;
+ width:100%;
+ font-weight:900;
+ cursor:pointer;
+ font-size:16px;
+ touch-action:manipulation;
+ min-height:52px;
+ display:block;
+}
+
+.primary.alt{ background:#0f172a; }
+.primary.danger{ background:#dc2626; }
+
+.badge{
+ display:inline-block;
+ background:#e5e7eb;
+ padding:6px 10px;
+ border-radius:999px;
+ font-size:13px;
+ margin:3px;
+ font-weight:700;
+}
+
+/* ---- CANVAS ---- */
+.canvas-wrap{
+ position:relative;
+ width:100%;
+ margin-top:8px;
+ border-radius:16px;
+ overflow:hidden;
+ background:#fff;
+ border:2px solid #cbd5f5;
+}
+
+canvas{
+ display:block;
+ width:100%;
+ touch-action:none;
+ cursor:crosshair;
+}
+
+/* ---- TOOLS ---- */
+#tools{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ margin-top:10px;
+ align-items:center;
+}
+
+#tools button{
+ padding:12px 16px;
+ border-radius:999px;
+ border:2px solid transparent;
+ font-weight:800;
+ cursor:pointer;
+ background:#1e40af;
+ color:#fff;
+ transition:.15s;
+ touch-action:manipulation;
+ min-height:48px;
+ font-size:14px;
+}
+
+#tools button.ativo{
+ border-color:#f59e0b;
+ background:#1d4ed8;
+ box-shadow:0 0 0 3px #fbbf2488;
+}
+
+#tools input[type="number"]{
+ width:80px;
+ padding:12px;
+ border-radius:999px;
+ border:2px solid #cbd5f5;
+ font-weight:800;
+ font-size:15px;
+ margin:0;
+}
+
+.card img,.item img{
+ width:100%;
+ border-radius:14px;
+ margin-top:10px;
+ border:1px solid #e5e7eb;
+}
+
+.campo-edit{ margin:4px 0; }
+</style>
+</head>
+
+<body>
+
+<header>
+ 🪵 KL ARTES
+ <small>100% MDF — Sistema Profissional de Pedidos</small>
+</header>
+
+<nav>
+ <button onclick="show('novo')">📝 Novo Pedido</button>
+ <button onclick="show('clientes')">📦 Em Andamento</button>
+ <button onclick="show('finalizados')">✅ Finalizados</button>
+</nav>
+
+<!-- NOVO PEDIDO -->
+<section id="novo" class="active">
+<div class="card">
+
+ <label>👤 Nome do Cliente</label>
+ <input id="cliente" type="text" placeholder="Ex: João Silva" autocomplete="off">
+
+ <label>📞 Contato</label>
+ <input id="contato" type="text" placeholder="Ex: (11) 99999-9999" autocomplete="off">
+
+ <label>🪑 Tipo de Móvel</label>
+ <input id="movel" type="text" placeholder="Ex: Guarda-roupa 3 portas" autocomplete="off">
+
+ <label>📍 Endereço</label>
+ <input id="endereco" type="text" placeholder="Ex: Rua das Flores, 123" autocomplete="off">
+
+ <label>💰 Preço (R$)</label>
+ <input id="preco" type="text" placeholder="Ex: 1500,00" autocomplete="off">
+
+ <label>✏️ Desenho / Rascunho</label>
+ <div class="canvas-wrap">
+  <canvas id="canvas"></canvas>
+ </div>
+
+ <div id="tools">
+  <button id="btnDraw" class="ativo" onclick="setMode('draw')">✏️ Desenhar</button>
+  <button id="btnErase" onclick="setMode('erase')">🧽 Borracha</button>
+  <button id="btnNumber" onclick="setMode('number')">🔢 Número</button>
+  <input id="numValue" type="number" placeholder="Nº" min="0" style="width:80px">
+  <button onclick="limpar()">🗑️ Limpar</button>
+ </div>
+
+ <button class="primary" onclick="salvar()">💾 Salvar Pedido</button>
+
+</div>
+</section>
+
+<!-- ANDAMENTO -->
+<section id="clientes">
+ <h3>📦 Pedidos em Andamento</h3>
+ <div class="list" id="listaClientes"></div>
+</section>
+
+<!-- FINALIZADOS -->
+<section id="finalizados">
+ <h3>✅ Pedidos Finalizados</h3>
+ <div class="list" id="listaFinalizados"></div>
+</section>
+
+<script>
+/* ---- NAVEGAÇÃO ---- */
+const sections = document.querySelectorAll('section');
+function show(id){
+  sections.forEach(s => s.classList.toggle('active', s.id === id));
+}
+
+/* ---- CANVAS ---- */
+const canvas = document.getElementById('canvas');
+const ctx    = canvas.getContext('2d');
+
+function redimensionarCanvas(){
+  const snap = canvas.toDataURL();
+  const w = canvas.parentElement.clientWidth;
+  const h = Math.round(w * 0.65);
+  canvas.width  = w;
+  canvas.height = h;
+  canvas.style.height = h + 'px';
+  const img = new Image();
+  img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  img.src = snap;
+}
+
+window.addEventListener('load',   redimensionarCanvas);
+window.addEventListener('resize', redimensionarCanvas);
+
+let mode = 'draw';
+let drawing = false;
+let editandoRascunho = null;
+
+function setMode(m){
+  mode = m;
+  document.querySelectorAll('#tools button').forEach(b => b.classList.remove('ativo'));
+  const mapa = { draw:'btnDraw', erase:'btnErase', number:'btnNumber' };
+  if(mapa[m]) document.getElementById(mapa[m]).classList.add('ativo');
+}
+
+function pos(e){
+  const r = canvas.getBoundingClientRect();
+  const scaleX = canvas.width  / r.width;
+  const scaleY = canvas.height / r.height;
+  const src = e.touches ? e.touches[0] : e;
+  return {
+    x: (src.clientX - r.left) * scaleX,
+    y: (src.clientY - r.top)  * scaleY
+  };
+}
+
+canvas.addEventListener('mousedown',  iniciarDesenho);
+canvas.addEventListener('touchstart', iniciarDesenho, { passive: false });
+canvas.addEventListener('mousemove',  continuarDesenho);
+canvas.addEventListener('touchmove',  continuarDesenho, { passive: false });
+canvas.addEventListener('mouseup',   () => drawing = false);
+canvas.addEventListener('touchend',  () => drawing = false);
+canvas.addEventListener('mouseleave',() => drawing = false);
+
+function iniciarDesenho(e){
+  e.preventDefault();
+  const p = pos(e);
+  if(mode === 'number'){
+    const n = document.getElementById('numValue').value || '0';
+    ctx.font         = '20px Arial';
+    ctx.fillStyle    = '#111';
+    ctx.fillText(n, p.x, p.y);
+    return;
+  }
+  drawing = true;
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y);
+}
+
+function continuarDesenho(e){
+  if(!drawing) return;
+  e.preventDefault();
+  const p = pos(e);
+  if(mode === 'draw'){
+    ctx.lineWidth   = 3;
+    ctx.strokeStyle = '#111';
+    ctx.lineCap     = 'round';
+    ctx.lineJoin    = 'round';
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  } else if(mode === 'erase'){
+    ctx.clearRect(p.x - 18, p.y - 18, 36, 36);
+  }
+}
+
+function limpar(){
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+/* ---- DADOS ---- */
+let pedidos     = JSON.parse(localStorage.getItem('pedidos'))     || [];
+let finalizados = JSON.parse(localStorage.getItem('finalizados')) || [];
+
+/* ---- SALVAR ---- */
+function salvar(){
+  const data = {
+    cliente:  document.getElementById('cliente').value.trim(),
+    contato:  document.getElementById('contato').value.trim(),
+    movel:    document.getElementById('movel').value.trim(),
+    endereco: document.getElementById('endereco').value.trim(),
+    preco:    document.getElementById('preco').value.trim(),
+    img:      canvas.toDataURL()
+  };
+
+  if(!data.cliente){ alert('Informe o nome do cliente!'); return; }
+
+  if(editandoRascunho){
+    Object.assign(editandoRascunho, data);
+    editandoRascunho = null;
+  } else {
+    pedidos.push(data);
+  }
+
+  salvarTudo();
+  ['cliente','contato','movel','endereco','preco'].forEach(id =>
+    document.getElementById(id).value = ''
+  );
+  limpar();
+  atualizar();
+  show('clientes');
+}
+
+/* ---- EDITAR RASCUNHO ---- */
+function editarRascunho(nomeLista, i){
+  const lista = nomeLista === 'pedidos' ? pedidos : finalizados;
+  const p = lista[i];
+  editandoRascunho = p;
+
+  document.getElementById('cliente').value  = p.cliente;
+  document.getElementById('contato').value  = p.contato;
+  document.getElementById('movel').value    = p.movel;
+  document.getElementById('endereco').value = p.endereco;
+  document.getElementById('preco').value    = p.preco;
+
+  show('novo');
+  setTimeout(() => {
+    redimensionarCanvas();
+    const img = new Image();
+    img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    img.src = p.img;
+  }, 80);
+}
+
+/* ---- EDITAR DADOS DO CARD ---- */
+function editarCard(btn, nomeLista, i){
+  const lista = nomeLista === 'pedidos' ? pedidos : finalizados;
+  const card = btn.closest('.item');
+  const p    = lista[i];
+
+  if(btn.dataset.edit !== '1'){
+    btn.dataset.edit  = '1';
+    btn.innerText     = '💾 Salvar Alterações';
+
+    card.querySelector('[data-campo="cliente"]').innerHTML   = `<input class="campo-edit" value="${esc(p.cliente)}">`;
+    card.querySelector('[data-campo="contato"]').innerHTML   = `<input class="campo-edit" value="${esc(p.contato)}">`;
+    card.querySelector('[data-campo="movel"]').innerHTML     = `<input class="campo-edit" value="${esc(p.movel)}">`;
+    card.querySelector('[data-campo="endereco"]').innerHTML  = `<input class="campo-edit" value="${esc(p.endereco)}">`;
+    card.querySelector('[data-campo="preco"]').innerHTML     = `<input class="campo-edit" value="${esc(p.preco)}">`;
+  } else {
+    btn.dataset.edit = '0';
+    btn.innerText    = '✏️ Editar Dados do Cliente';
+
+    p.cliente  = card.querySelector('[data-campo="cliente"] input').value;
+    p.contato  = card.querySelector('[data-campo="contato"] input').value;
+    p.movel    = card.querySelector('[data-campo="movel"] input').value;
+    p.endereco = card.querySelector('[data-campo="endereco"] input').value;
+    p.preco    = card.querySelector('[data-campo="preco"] input').value;
+
+    salvarTudo();
+    atualizar();
+  }
+}
+
+/* ---- PDF PROFISSIONAL ---- */
+function gerarPDF(nomeLista, i){
+  try {
+  const lista = nomeLista === 'pedidos' ? pedidos : finalizados;
+  const p = lista[i];
+  if(!p){ alert('Pedido não encontrado.'); return; }
+
+  const jsPDFLib = window.jspdf && window.jspdf.jsPDF;
+  if(!jsPDFLib){ alert('jsPDF não carregado. Verifique sua conexão.'); return; }
+
+  const pdf = new jsPDFLib('p','mm','a4');
+  const W = 210, H = 297;
+
+  pdf.setFillColor(248,250,255);
+  pdf.rect(0,0,W,H,'F');
+
+  pdf.setFillColor(15,23,42);
+  pdf.rect(0,0,8,H,'F');
+
+  pdf.setFillColor(30,58,138);
+  pdf.rect(8,0,W-8,52,'F');
+
+  pdf.setFillColor(37,99,235);
+  pdf.rect(8,38,W-8,14,'F');
+
+  pdf.setTextColor(255,255,255);
+  pdf.setFontSize(32);
+  pdf.setFont('helvetica','bold');
+  pdf.text('KL ARTES', 20, 28);
+
+  pdf.setFontSize(10);
+  pdf.setFont('helvetica','normal');
+  pdf.setTextColor(186,210,255);
+  pdf.text('MARCENARIA PROFISSIONAL  -  100% MDF', 20, 46);
+
+  const hoje = new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
+  pdf.setFontSize(9);
+  pdf.setTextColor(186,210,255);
+  pdf.text(hoje, W-15, 46, {align:'right'});
+
+  const numPedido = String(i+1).padStart(4,'0');
+  pdf.setFontSize(10);
+  pdf.setTextColor(255,255,255);
+  pdf.setFont('helvetica','bold');
+  pdf.text('Pedido N ' + numPedido, W-15, 22, {align:'right'});
+
+  pdf.setFillColor(30,58,138);
+  pdf.roundedRect(20,62,W-30,8,2,2,'F');
+  pdf.setFontSize(9);
+  pdf.setFont('helvetica','bold');
+  pdf.setTextColor(255,255,255);
+  pdf.text('DADOS DO PEDIDO', 25, 67.5);
+
+  const campos = [
+    { label:'CLIENTE',   valor: p.cliente  },
+    { label:'CONTATO',   valor: p.contato  },
+    { label:'MOVEL',     valor: p.movel    },
+    { label:'ENDERECO',  valor: p.endereco },
+  ];
+
+  const colX = [20, 115];
+  const linhaY = 80;
+  const boxH = 18;
+  const boxW = 88;
+
+  campos.forEach((c, idx) => {
+    const cx = colX[idx % 2];
+    const cy = linhaY + Math.floor(idx / 2) * (boxH + 5);
+
+    pdf.setFillColor(220,228,255);
+    pdf.roundedRect(cx+1, cy+1, boxW, boxH, 3,3,'F');
+
+    pdf.setFillColor(255,255,255);
+    pdf.roundedRect(cx, cy, boxW, boxH, 3,3,'F');
+
+    pdf.setFillColor(37,99,235);
+    pdf.rect(cx, cy, 3, boxH,'F');
+
+    pdf.setFontSize(7);
+    pdf.setFont('helvetica','bold');
+    pdf.setTextColor(100,116,170);
+    pdf.text(c.label, cx+6, cy+6);
+
+    pdf.setFontSize(10);
+    pdf.setFont('helvetica','normal');
+    pdf.setTextColor(15,23,42);
+    const val = String(c.valor||'-');
+    pdf.text(val.length>28 ? val.substring(0,27)+'...' : val, cx+6, cy+13);
+  });
+
+  const valorY = linhaY + 2*(boxH+5) + 4;
+  pdf.setFillColor(30,58,138);
+  pdf.roundedRect(20, valorY, W-30, 22, 4,4,'F');
+
+  pdf.setFillColor(37,99,235);
+  pdf.roundedRect(21, valorY+1, 50, 20, 3,3,'F');
+
+  pdf.setFontSize(8);
+  pdf.setFont('helvetica','bold');
+  pdf.setTextColor(186,210,255);
+  pdf.text('VALOR TOTAL', 46, valorY+9, {align:'center'});
+
+  pdf.setFontSize(14);
+  pdf.setTextColor(255,255,255);
+  pdf.text('R$ ' + (p.preco||'0,00'), 46, valorY+17, {align:'center'});
+
+  pdf.setFontSize(9);
+  pdf.setTextColor(186,210,255);
+  pdf.setFont('helvetica','normal');
+  pdf.text('Valor sujeito a confirmacao apos visita tecnica.', 80, valorY+11);
+
+  const statusTxt = nomeLista === 'finalizados' ? 'FINALIZADO' : 'EM ANDAMENTO';
+  pdf.setFontSize(8);
+  pdf.setFont('helvetica','bold');
+  if(nomeLista === 'finalizados'){ pdf.setTextColor(34,197,94); }
+  else { pdf.setTextColor(251,191,36); }
+  pdf.text(statusTxt, W-22, valorY+11, {align:'right'});
+
+  const rascY = valorY + 32;
+  pdf.setFillColor(30,58,138);
+  pdf.roundedRect(20, rascY, W-30, 8, 2,2,'F');
+  pdf.setFontSize(9);
+  pdf.setFont('helvetica','bold');
+  pdf.setTextColor(255,255,255);
+  pdf.text('RASCUNHO / DESENHO DO PROJETO', 25, rascY+5.5);
+
+  const imgY = rascY + 10;
+  const imgH = 110;
+  pdf.setFillColor(255,255,255);
+  pdf.roundedRect(20, imgY, W-30, imgH, 4,4,'F');
+  pdf.setDrawColor(200,210,240);
+  pdf.setLineWidth(0.5);
+  pdf.roundedRect(20, imgY, W-30, imgH, 4,4,'S');
+
+  if(p.img && p.img.length > 100){
+    try{ pdf.addImage(p.img,'PNG', 22, imgY+2, W-34, imgH-4); }
+    catch(e){ 
+      pdf.setTextColor(150,150,150);
+      pdf.setFontSize(10);
+      pdf.text('(rascunho nao disponivel)', W/2, imgY+imgH/2, {align:'center'});
+    }
+  } else {
+    pdf.setTextColor(180,180,180);
+    pdf.setFontSize(10);
+    pdf.text('Sem rascunho anexado', W/2, imgY+imgH/2, {align:'center'});
+  }
+
+  pdf.setFillColor(15,23,42);
+  pdf.rect(0, H-20, W, 20,'F');
+
+  pdf.setFillColor(30,58,138);
+  pdf.rect(0, H-20, 8, 20,'F');
+
+  pdf.setFontSize(8);
+  pdf.setFont('helvetica','bold');
+  pdf.setTextColor(186,210,255);
+  pdf.text('KL ARTES - Marcenaria Profissional', W/2, H-12, {align:'center'});
+
+  pdf.setFontSize(7);
+  pdf.setFont('helvetica','normal');
+  pdf.setTextColor(100,116,170);
+  pdf.text('Este documento e um orcamento/pedido interno. Nao tem valor fiscal.', W/2, H-6, {align:'center'});
+
+  pdf.setTextColor(100,116,170);
+  pdf.text('1 / 1', W-15, H-6, {align:'right'});
+
+  pdf.save('KL-ARTES-' + (p.cliente||'pedido').replace(/[^a-zA-Z0-9]/g,'-') + '-' + numPedido + '.pdf');
+  } catch(err) {
+    alert('Erro ao gerar PDF: ' + err.message);
+    console.error(err);
+  }
+}
+
+/* ---- FINALIZAR ---- */
+function finalizar(i){
+  finalizados.push(pedidos[i]);
+  pedidos.splice(i,1);
+  salvarTudo();
+  atualizar();
+  show('finalizados');
+}
+
+/* ---- DELETAR ---- */
+function deletarPedido(i){
+  if(!confirm('Excluir este pedido em andamento?')) return;
+  pedidos.splice(i,1);
+  salvarTudo();
+  atualizar();
+}
+
+function deletarFinalizado(i){
+  if(!confirm('Excluir este pedido finalizado?')) return;
+  finalizados.splice(i,1);
+  salvarTudo();
+  atualizar();
+}
+
+/* ---- STORAGE ---- */
+function salvarTudo(){
+  localStorage.setItem('pedidos',     JSON.stringify(pedidos));
+  localStorage.setItem('finalizados', JSON.stringify(finalizados));
+}
+
+/* ---- ESCAPE HTML ---- */
+function esc(s){ return String(s||'').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+/* ---- LISTAS ---- */
+function cardHTML(p, i, lista, nomeExcluir, btnExtra){
+  return `
+  <div class="item">
+   <span data-campo="cliente"><b>👤 ${esc(p.cliente)}</b></span><br>
+   <span class="badge" data-campo="movel">🪑 ${esc(p.movel)}</span>
+   <span class="badge" data-campo="contato">📞 ${esc(p.contato)}</span>
+   <span class="badge" data-campo="endereco">📍 ${esc(p.endereco)}</span>
+   <span class="badge" data-campo="preco">💰 R$ ${esc(p.preco)}</span>
+   <img src="${p.img}" alt="Rascunho do pedido">
+   <button class="primary"       onclick="editarCard(this,'${lista}',${i})">✏️ Editar Dados</button>
+   <button class="primary alt"   onclick="editarRascunho('${lista}',${i})">🎨 Editar Desenho</button>
+   <button class="primary"       onclick="gerarPDF('${lista}',${i})">📄 Gerar PDF</button>
+   ${btnExtra}
+   <button class="primary danger" onclick="${nomeExcluir}(${i})">🗑️ ${lista==='pedidos'?'Excluir':'Excluir Definitivo'}</button>
+  </div>`;
+}
+
+function atualizar(){
+  document.getElementById('listaClientes').innerHTML = pedidos.map((p,i) =>
+    cardHTML(p, i, 'pedidos', 'deletarPedido',
+      `<button class="primary danger" onclick="finalizar(${i})">✅ Finalizar</button>`)
+  ).join('');
+
+  document.getElementById('listaFinalizados').innerHTML = finalizados.map((p,i) =>
+    cardHTML(p, i, 'finalizados', 'deletarFinalizado', '')
+  ).join('');
+}
+
+atualizar();
+
+/* ---- SERVICE WORKER (PWA offline) ---- */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(() => console.log('SW registrado ✅'))
+      .catch(e => console.warn('SW erro:', e));
+  });
+}
+</script>
+</body>
+</html>
